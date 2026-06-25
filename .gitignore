@@ -1,0 +1,17 @@
+# Python venv (managed by uv)
+.venv/
+__pycache__/
+*.pyc
+
+# Runtime state
+.proxy.pid
+proxy.log
+debug.log
+test*.log
+*.log
+
+# Editor / OS
+.DS_Store
+*.swp
+.vscode/
+.idea/

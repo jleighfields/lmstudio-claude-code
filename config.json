@@ -1,0 +1,30 @@
+{
+  "server": {
+    "host": "0.0.0.0",
+    "port": 4000,
+    "local_only": false
+  },
+  "models": {
+    "claude-sonnet-4-6": "lmstudio/qwen3-coder-next",
+    "claude-opus-4-6": "lmstudio/qwen3-coder-next",
+    "claude-haiku-4-5-20251001": "lmstudio/qwen3-coder-next"
+  },
+  "providers": {
+    "lmstudio": {
+      "provider_type": "openai",
+      "api_key": "lm-studio",
+      "base_url": "http://127.0.0.1:1234/v1",
+      "headers": {},
+      "models": {
+        "qwen3-coder-next": {
+          "name": "Qwen3-Coder-Next (LM Studio)",
+          "max_output_tokens": 16384
+        },
+        "gemma-4-26b-a4b-it": {
+          "name": "Gemma 4 26B-A4B-it (LM Studio)",
+          "max_output_tokens": 16384
+        }
+      }
+    }
+  }
+}
