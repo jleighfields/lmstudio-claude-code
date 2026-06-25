@@ -68,6 +68,7 @@ new_value="${PROVIDER}/${target}"
 new_content=$(jq --arg v "$new_value" '
   .models["claude-sonnet-4-6"] = $v |
   .models["claude-opus-4-6"] = $v |
+  .models["claude-opus-4-8"] = $v |
   .models["claude-haiku-4-5-20251001"] = $v
 ' "$CONFIG")
 printf '%s\n' "$new_content" > "$CONFIG"

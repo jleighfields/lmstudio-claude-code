@@ -61,6 +61,16 @@ curl http://127.0.0.1:1234/v1/models | jq -r '.data[].id'
 
 Copy that id into `providers.lmstudio.models` in `config.json`.
 
+`config.json` has two model sections, and both matter:
+- `providers.lmstudio.models` — the LM Studio model ids the bridge can route to.
+- `models` — maps the **Claude model name your client sends** to one of those
+  ids. Claude Code sends whatever model you have selected, so this map must
+  include that name or the request 400s with *"not found in config models
+  mapping"*. It ships with `claude-sonnet-4-6`, `claude-opus-4-6`,
+  `claude-opus-4-8`, and `claude-haiku-4-5-20251001` all pointing at the active
+  model; add any other Claude id you select. (`swap-model.sh` keeps all of these
+  in sync — see "Switching models".)
+
 ## Usage
 
 ### Start the bridge
@@ -103,9 +113,23 @@ For LAN access, `config.json` must have `server.host = "0.0.0.0"` and
 
 ## Switching models
 
-Edit `providers.lmstudio.models` in `config.json` to whatever id LM Studio
-reports. UniClaudeProxy hot-reloads the file via watchdog, so most changes
-take effect without a restart. Restart anyway if behavior looks stale:
+Use `swap-model.sh` — it repoints all the Claude→provider mappings at once and
+relies on the watchdog hot-reload (no restart):
+
+```bash
+./swap-model.sh                 # show active + available models
+./swap-model.sh qwen3-coder     # switch to the model whose id matches the substring
+```
+
+It updates every Claude name in the `models` block (`claude-sonnet-4-6`,
+`claude-opus-4-6`, `claude-opus-4-8`, `claude-haiku-4-5-20251001`) so your client
+works regardless of which Claude model it's set to. To add a *new* LM Studio
+model, first add it under `providers.lmstudio.models` (then `swap-model.sh` can
+target it).
+
+You can still edit `config.json` by hand; UniClaudeProxy hot-reloads it via
+watchdog, so most changes take effect without a restart. Restart anyway if
+behavior looks stale:
 
 ```bash
 ./stop.sh && ./start.sh
@@ -119,11 +143,14 @@ take effect without a restart. Restart anyway if behavior looks stale:
 | `app/` | Vendored UniClaudeProxy FastAPI app (with cch_stripper added) |
 | `start.sh` | Launch the bridge (uvicorn) |
 | `stop.sh` | Stop the bridge (leaves LM Studio alone) |
+| `swap-model.sh` | Switch the active model by substring; updates all Claude→provider mappings |
 | `use-local.sh` | Source to configure Claude Code env vars |
+| `DEEPSEEK-V4-FLASH-STATUS.md` | Status + how-to-verify for the parked DeepSeek-V4-Flash Q2 GGUF |
+| `check-deepseek-v4-ready.sh` | Probe whether the runtime can load DeepSeek-V4 yet (exit 0 ready / 1 not) |
 | `pyproject.toml` | Python deps (managed by `uv sync`) |
 | `requirements.txt` | Pip-style copy of deps (kept for parity with upstream) |
-| `proxy.log` | uvicorn stdout/stderr |
-| `debug.log` | Per-request debug log (UniClaudeProxy's `debug_logger`) |
+| `proxy.log` | uvicorn stdout/stderr (generated; gitignored) |
+| `debug.log` | Per-request debug log (UniClaudeProxy's `debug_logger`) (generated; gitignored) |
 | `THIRD_PARTY_LICENSES/UniClaudeProxy-LICENSE` | MIT license attribution |
 
 ## Verifying cch_stripper
@@ -172,6 +199,11 @@ hardware, see `~/Documents/vllm-dgx-spark/`. Trade-offs:
 LM Studio is the easier path when trying a model that doesn't have a working
 NVFP4 setup yet (e.g. hybrid GatedDeltaNet+MoE models like Qwen3-Coder-Next).
 vLLM is the higher-perf path once a model is properly supported.
+
+The catch on the GGUF side: LM Studio can only load architectures its bundled
+llama.cpp runtime knows. Brand-new architectures (e.g. DeepSeek-V4's `deepseek4`)
+won't load until the runtime catches up — see `DEEPSEEK-V4-FLASH-STATUS.md` for a
+worked example and a readiness checker.
 
 ## Attribution
 
